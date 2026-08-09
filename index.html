@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dina Ardila, S.Si. — Portfolio 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090909;--fg:#f2f0ea;--muted:#aaa;--red:#e33b31;--line:#353535}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font-family:"DM Sans",sans-serif}
+.serif{font-family:"Fraunces",serif}.red{color:var(--red)}.eyebrow{color:var(--red);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.line{border-color:var(--line)}
+.card{border:1px solid #383838;background:#111;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#70413d}
+.tag{border:1px solid #444;border-radius:999px;padding:.5rem .8rem;font-size:.8rem;color:#ddd;background:#181818}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:40;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.editable{outline:none}.edit-mode .editable:hover,.edit-mode .editable:focus{box-shadow:0 0 0 1px var(--red);background:#170d0c}
+.toolbar{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;gap:7px;padding:8px;background:#111;border:1px solid #444;border-radius:9px}.toolbar button{background:#1c1c1c;color:#eee;border:1px solid #555;border-radius:6px;padding:8px 10px;font-size:12px;cursor:pointer}.toolbar button:hover,.toolbar .on{background:var(--red);border-color:var(--red)}
+.photo{object-fit:contain;object-position:center bottom;max-height:620px}.photoWrap:before{content:"";position:absolute;inset:6% 5% 0;border:1px solid var(--red);border-radius:50%;opacity:.7}
+@media(max-width:700px){.toolbar{left:10px;right:10px;justify-content:center}.photoWrap{min-height:440px}.photo{max-height:500px}}
+#adminPanel button:disabled{opacity:.45;cursor:not-allowed}
+</style></head><body>
+<div class="grain"></div>
+
+<div id="adminPanel" style="position:fixed;right:18px;bottom:70px;z-index:70;width:360px;max-width:calc(100vw - 36px);padding:14px;background:#111;border:1px solid #444;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45)">
+  <div style="font-size:12px;color:#aaa;margin-bottom:8px">Admin login — diperlukan untuk upload foto online</div>
+  <input id="adminEmail" type="email" placeholder="Email Supabase" autocomplete="username"
+    style="width:100%;box-sizing:border-box;margin-bottom:7px;padding:10px;background:#181818;color:#eee;border:1px solid #444;border-radius:6px">
+  <input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password"
+    style="width:100%;box-sizing:border-box;margin-bottom:7px;padding:10px;background:#181818;color:#eee;border:1px solid #444;border-radius:6px">
+  <div style="display:flex;gap:7px">
+    <button type="button" id="loginBtn" onclick="adminLogin()" style="flex:1;background:#e33b31;color:white;border:0;border-radius:6px;padding:10px;cursor:pointer">Login</button>
+    <button type="button" id="logoutBtn" onclick="adminLogout()" style="flex:1;background:#181818;color:#eee;border:1px solid #555;border-radius:6px;padding:10px;cursor:pointer">Logout</button>
+  </div>
+  <div id="adminStatus" style="font-size:11px;color:#888;margin-top:8px">Belum login.</div>
+</div>
+<div class="toolbar"><button id="edit" onclick="requireAdmin(toggleEdit)">✎ Edit mode</button><button onclick="requireAdmin(editLinks)">🔗 Edit kontak</button><button onclick="requireAdmin(()=>document.getElementById('pic').click())">↥ Ganti foto</button><button onclick="requireAdmin(save)">✓ Simpan</button><button onclick="requireAdmin(resetSite)">↺ Reset</button><input id="pic" type="file" accept="image/*" hidden onchange="changePhoto(event)"></div>
+
+<header class="sticky top-0 z-30 border-b line bg-[#090909]/85 backdrop-blur">
+<nav class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex justify-between gap-5 items-center">
+<a href="#home" class="serif text-xl editable" data-k="brand">Dina Ardila</a>
+<div class="flex flex-wrap gap-x-5 gap-y-2 text-xs uppercase tracking-widest text-[#aaa]">
+<a href="#about">About</a><a href="#education">Education</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#certificates">Certificates</a><a href="#activities">Activities</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+</div></nav></header>
+
+<main>
+<section id="home" class="max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20">
+<div class="grid lg:grid-cols-[1.08fr_.92fr] gap-10 items-center">
+<div>
+<p class="eyebrow editable" data-k="hero1">PORTFOLIO · 2026</p>
+<h1 class="serif text-[clamp(3.5rem,8vw,7rem)] leading-[.9] tracking-[-.05em] mt-5 editable" data-k="name">Dina Ardila, S.Si.</h1>
+<p class="text-2xl mt-6 text-[#d4d1ca] editable" data-k="role">Creative · Undergraduate Biology Student</p>
+<p class="text-lg leading-8 text-[#aaa] max-w-xl mt-6 editable" data-k="intro">My name is Dina Ardila from Nganjuk. I am an undergraduate biology student at the University of Jember with a GPA of 3.82/4.00. With a research background that emphasizes data precision and adherence to standards, I am accustomed to working meticulously and responsibly in every process.</p>
+<div class="flex gap-3 flex-wrap mt-8"><a href="#experience" class="bg-[#e33b31] px-5 py-3 font-semibold rounded-sm">View Experience ↘</a><a href="#about" class="border border-[#555] px-5 py-3 font-semibold rounded-sm">About Me</a></div>
+</div>
+<div class="photoWrap relative min-h-[450px] sm:min-h-[570px] flex items-end justify-center"><img id="profile" src="profile.png" class="photo relative z-10 w-full h-full" alt="Dina Ardila"></div>
+</div></section>
+
+<section id="about" class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+<div class="grid md:grid-cols-[.35fr_1fr] gap-10"><div><p class="eyebrow">01 —</p><h2 class="serif text-4xl mt-3 editable" data-k="aboutTitle">Introduction</h2></div>
+<div><p class="text-xl leading-9 text-[#d0d0d0] editable" data-k="about">My experience as a tour guide at PIGGI, along with my active involvement in student organizations, has helped shape me into an adaptable, communicative person who is capable of coordinating effectively within a team.</p>
+<div class="grid sm:grid-cols-3 gap-4 mt-8"><div class="card p-5"><b class="text-3xl">3.82</b><p class="text-sm text-[#999]">GPA / 4.00</p></div><div class="card p-5"><b class="text-3xl">2022–2026</b><p class="text-sm text-[#999]">University of Jember</p></div><div class="card p-5"><b class="text-3xl">Nganjuk</b><p class="text-sm text-[#999]">Origin</p></div></div></div></div></div></section>
+
+<section id="education"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20"><div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div><p class="eyebrow">02 —</p><h2 class="serif text-4xl mt-3 editable" data-k="eduTitle">Education</h2></div>
+<div class="space-y-7">
+<article class="border-b line pb-7"><div class="flex justify-between gap-4 flex-wrap"><h3 class="text-xl font-semibold editable" data-k="edu1">Undergraduate Biology Student, Majoring in Marine Ecology</h3><span class="text-sm text-[#999] editable" data-k="edu1date">2022–2026</span></div><p class="mt-2 text-[#ccc] editable" data-k="edu1school">University of Jember</p></article>
+<article class="border-b line pb-7"><div class="flex justify-between gap-4 flex-wrap"><h3 class="text-xl font-semibold editable" data-k="edu2">Integrated Senior High School</h3><span class="text-sm text-[#999] editable" data-k="edu2date">2019–2022</span></div><p class="mt-2 text-[#ccc] editable" data-k="edu2school">SMA Negeri 1 Tanjunganom · Majored in Natural Sciences (IPA)</p></article>
+<article><div class="flex justify-between gap-4 flex-wrap"><h3 class="text-xl font-semibold editable" data-k="edu3">Integrated Junior High School</h3><span class="text-sm text-[#999] editable" data-k="edu3date">2017–2019</span></div><p class="mt-2 text-[#ccc] editable" data-k="edu3school">SMP Negeri 1 Tanjunganom</p></article>
+</div></div></div></section>
+
+<section id="experience" class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20"><div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div><p class="eyebrow">03 —</p><h2 class="serif text-4xl mt-3 editable" data-k="expTitle">Experience</h2></div>
+<div class="space-y-5">
+<article class="card p-6"><p class="eyebrow">INTERNSHIP · 2025</p><h3 class="text-2xl font-semibold mt-2 editable" data-k="e1">Tour Guide — Pusat Informasi Geologi Geopark Ijen (PIGGI)</h3><ul class="mt-4 text-[#aaa] leading-7 list-disc pl-5"><li>Designed posters, flyers, and promotional materials</li><li>Ensured visitor & activity compliance with SOPs</li><li>Documented & reported operational technical issues</li><li>Coordinated with team to maintain service quality consistency</li></ul></article>
+<article class="card p-6"><p class="eyebrow">ACADEMIC PROGRAM · 2025</p><h3 class="text-2xl font-semibold mt-2 editable" data-k="e2">Basic Biology Lab Assistant — University of Jember</h3><ul class="mt-4 text-[#aaa] leading-7 list-disc pl-5"><li>Assisted students in using microscope & lab equipment</li><li>Conducted biology experiments following SOP</li><li>Documented, processed, & analyzed experimental data systematically</li></ul></article>
+<article class="card p-6"><p class="eyebrow">ACADEMIC PROGRAM · 2025</p><h3 class="text-2xl font-semibold mt-2 editable" data-k="e3">Terestrial Ecology Lab Assistant — University of Jember</h3><ul class="mt-4 text-[#aaa] leading-7 list-disc pl-5"><li>Collected & identified flora/fauna samples and measured environmental parameters</li><li>Applied line & point intercept methods for vegetation analysis</li><li>Verified field data to ensure accuracy prior to analysis</li></ul></article>
+
+<article class="card p-6"><p class="eyebrow">ORGANIZATION · 2024</p>
+<h3 class="text-2xl font-semibold mt-2 editable" data-k="e6">Coordinator of Scientific Division</h3>
+<ul class="mt-4 text-[#aaa] leading-7 list-disc pl-5">
+<li>Processed scientific ecological information for public understanding</li>
+<li>Verified &amp; validated data before publication</li>
+<li>Coordinated team for periodic content review per scientific standards</li>
+<li>Actively coordinated with other divisions</li>
+</ul></article>
+<article class="card p-6"><p class="eyebrow">ORGANIZATION · 2023</p>
+<h3 class="text-2xl font-semibold mt-2 editable" data-k="e5">HIMABIO BACTERIOPHAGE | University of Jember — Member of Information &amp; Communication Division</h3>
+<ul class="mt-4 text-[#aaa] leading-7 list-disc pl-5">
+<li>Managed internal documents (minutes, archives, reports)</li>
+<li>Created &amp; distributed activity information via social media &amp; notice boards</li>
+<li>Coordinated with other divisions for smooth information flow</li>
+<li>Documented activities in writing &amp; visually</li>
+</ul></article>
+</div></div></div></section>
+
+<section id="skills"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20"><div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div><p class="eyebrow">04 —</p><h2 class="serif text-4xl mt-3 editable" data-k="skillsTitle">Skills</h2></div>
+<div><p class="text-[#999] editable" data-k="interestTitle">Interest & Expertise</p><div class="flex flex-wrap gap-2 mt-4"><span class="tag">Quality Control</span><span class="tag">Ecosystem quality</span><span class="tag">Microbiology</span><span class="tag">Learning & Development</span></div>
+<p class="text-[#999] mt-9">Core skills</p><div class="flex flex-wrap gap-2 mt-4">
+<span class="tag">Research</span><span class="tag">Data Analysis</span><span class="tag">Microsoft Office</span><span class="tag">Communication</span><span class="tag">Teamwork</span><span class="tag">Problem Solving</span><span class="tag">Procedural Discipline</span><span class="tag">Detail-Oriented</span><span class="tag">Technical Communication</span><span class="tag">Adaptive</span><span class="tag">Documentation</span></div></div></div></div></section>
+
+
+<section id="certificates" class="border-t line">
+<div class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+<div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div>
+<p class="eyebrow">05 —</p>
+<h2 class="serif text-4xl mt-3 editable" data-k="certTitle">Certificates</h2>
+<p class="text-[#888] mt-4 text-sm leading-6">Two selected certificates. Each card includes a space to display a photo or scanned copy of the certificate.</p>
+</div>
+<div class="grid md:grid-cols-2 gap-5">
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="certificate1" class="w-full h-full object-cover hidden" alt="Bukti foto sertifikat 1">
+<div id="certificatePlaceholder1" class="text-center px-5"><p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Upload certificate image</p></div>
+</div>
+<div class="p-6">
+<p class="eyebrow">CERTIFICATE 01</p>
+<h3 class="serif text-2xl mt-5 editable" data-k="cert1Title">Certificate Name</h3>
+<p class="text-[#999] mt-3 editable" data-k="cert1Org">Issuing Organization · Year</p>
+<p class="text-[#999] mt-3 leading-7 editable" data-k="cert1Detail">Brief description of the certificate or training.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('certificateInput1').click())">↥ Upload Certificate Image</button>
+<input id="certificateInput1" type="file" accept="image/*" hidden onchange="changeCertificatePhoto(1,event)">
+</div>
+</article>
+
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="certificate2" class="w-full h-full object-cover hidden" alt="Bukti foto sertifikat 2">
+<div id="certificatePlaceholder2" class="text-center px-5"><p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Upload certificate image</p></div>
+</div>
+<div class="p-6">
+<p class="eyebrow">CERTIFICATE 02</p>
+<h3 class="serif text-2xl mt-5 editable" data-k="cert2Title">Certificate Name</h3>
+<p class="text-[#999] mt-3 editable" data-k="cert2Org">Issuing Organization · Year</p>
+<p class="text-[#999] mt-3 leading-7 editable" data-k="cert2Detail">Brief description of the certificate or training.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('certificateInput2').click())">↥ Upload Certificate Image</button>
+<input id="certificateInput2" type="file" accept="image/*" hidden onchange="changeCertificatePhoto(2,event)">
+</div>
+</article>
+</div>
+</div>
+</div>
+</section>
+
+<section id="activities">
+<div class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+<div class="flex flex-wrap items-end justify-between gap-5 mb-10">
+<div>
+<p class="eyebrow">06 —</p>
+<h2 class="serif text-4xl mt-3 editable" data-k="activityTitle">Activities</h2>
+</div>
+<p class="max-w-md leading-7 text-[#999] editable" data-k="activityIntro">A gallery of academic, organizational, fieldwork, laboratory, and professional activities.</p>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity1" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 1">
+<div id="activityPlaceholder1" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 01</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity1Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity1Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput1').click())">↥ Upload Photo</button>
+<input id="activityInput1" type="file" accept="image/*" hidden onchange="changeActivityPhoto(1, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity2" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 2">
+<div id="activityPlaceholder2" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 02</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity2Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity2Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput2').click())">↥ Upload Photo</button>
+<input id="activityInput2" type="file" accept="image/*" hidden onchange="changeActivityPhoto(2, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity3" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 3">
+<div id="activityPlaceholder3" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 03</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity3Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity3Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput3').click())">↥ Upload Photo</button>
+<input id="activityInput3" type="file" accept="image/*" hidden onchange="changeActivityPhoto(3, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity4" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 4">
+<div id="activityPlaceholder4" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 04</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity4Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity4Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput4').click())">↥ Upload Photo</button>
+<input id="activityInput4" type="file" accept="image/*" hidden onchange="changeActivityPhoto(4, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity5" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 5">
+<div id="activityPlaceholder5" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 05</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity5Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity5Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput5').click())">↥ Upload Photo</button>
+<input id="activityInput5" type="file" accept="image/*" hidden onchange="changeActivityPhoto(5, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity6" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 6">
+<div id="activityPlaceholder6" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 06</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity6Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity6Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput6').click())">↥ Upload Photo</button>
+<input id="activityInput6" type="file" accept="image/*" hidden onchange="changeActivityPhoto(6, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity7" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 7">
+<div id="activityPlaceholder7" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 07</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity7Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity7Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput7').click())">↥ Upload Photo</button>
+<input id="activityInput7" type="file" accept="image/*" hidden onchange="changeActivityPhoto(7, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity8" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 8">
+<div id="activityPlaceholder8" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 08</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity8Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity8Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput8').click())">↥ Upload Photo</button>
+<input id="activityInput8" type="file" accept="image/*" hidden onchange="changeActivityPhoto(8, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity9" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 9">
+<div id="activityPlaceholder9" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 09</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity9Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity9Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput9').click())">↥ Upload Photo</button>
+<input id="activityInput9" type="file" accept="image/*" hidden onchange="changeActivityPhoto(9, event)">
+</div>
+</article>
+<article class="card overflow-hidden">
+<div class="aspect-[4/3] bg-[#181818] relative flex items-center justify-center">
+<img id="activity10" class="activity-photo w-full h-full object-cover hidden" alt="Foto kegiatan 10">
+<div id="activityPlaceholder10" class="text-center px-5">
+<p class="text-4xl text-[#555]">＋</p><p class="text-sm text-[#888] mt-2">Add activity photo</p>
+</div>
+</div>
+<div class="p-5">
+<p class="eyebrow">ACTIVITY 10</p>
+<h3 class="serif text-2xl mt-3 editable" data-k="activity10Title">Activity Name</h3>
+<p class="text-[#999] mt-2 leading-6 editable" data-k="activity10Detail">Brief description of the activity.</p>
+<button type="button" class="mt-4 border border-[#555] px-3 py-2 rounded text-xs font-semibold hover:border-[#e33b31]" onclick="requireAdmin(()=>document.getElementById('activityInput10').click())">↥ Upload Photo</button>
+<input id="activityInput10" type="file" accept="image/*" hidden onchange="changeActivityPhoto(10, event)">
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<section id="projects" class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20"><div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div><p class="eyebrow">07 —</p><h2 class="serif text-4xl mt-3 editable" data-k="projTitle">Projects & Fieldwork</h2></div>
+<div class="grid md:grid-cols-1 gap-4">
+<article class="card p-6"><p class="eyebrow editable" data-k="proj1Type">PROJECT</p><h3 class="serif text-2xl mt-5 editable" data-k="proj1Title">Basic Biology Lab</h3><p class="text-[#999] mt-4 leading-7 editable" data-k="proj1Detail">Microscope and laboratory work, SOP-based experiments, systematic documentation, processing, and analysis.</p></article>
+</div></div></div></section>
+
+<section id="contact" class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+<div class="grid md:grid-cols-[.35fr_1fr] gap-10">
+<div><p class="eyebrow">06 —</p><h2 class="serif text-4xl mt-3">Connect</h2></div>
+<div>
+<p class="text-[#999] leading-7 max-w-2xl"></p>
+<div class="grid sm:grid-cols-2 gap-3 mt-8">
+<a id="linkedinLink" href="https://www.linkedin.com/in/dinaardila" target="_blank" rel="noopener" class="card p-5 block hover:text-white"><span class="eyebrow">LINKEDIN</span><strong class="block mt-2 text-lg editable" data-k="linkedinLabel">LinkedIn</strong><span id="linkedinUrl" class="block mt-1 text-sm text-[#999]">linkedin.com/in/dinaardila</span></a>
+<a id="instagramLink" href="https://www.instagram.com/dn.ardl_" target="_blank" rel="noopener" class="card p-5 block hover:text-white"><span class="eyebrow">INSTAGRAM</span><strong class="block mt-2 text-lg editable" data-k="instagramLabel">Instagram</strong><span id="instagramUrl" class="block mt-1 text-sm text-[#999]">instagram.com/dn.ardl_</span></a>
+<a id="waLink" href="https://wa.me/6281336223620" target="_blank" rel="noopener" class="card p-5 block hover:text-white"><span class="eyebrow">WHATSAPP</span><strong class="block mt-2 text-lg editable" data-k="waLabel">WhatsApp</strong><span id="waUrl" class="block mt-1 text-sm text-[#999]">081336223620</span></a>
+<a id="emailLink" href="mailto:dinaardila2004@gmail.com" class="card p-5 block hover:text-white"><span class="eyebrow">EMAIL</span><strong class="block mt-2 text-lg editable" data-k="emailLabel">Email</strong><span id="emailUrl" class="block mt-1 text-sm text-[#999]">dinaardila2004@gmail.com</span></a>
+</div>
+</div></div></div></section>
+
+<section class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-24"><p class="eyebrow">PORTFOLIO · 2026</p><h2 class="serif text-[clamp(4rem,10vw,9rem)] leading-[.88] mt-5 editable" data-k="thanks">THANK YOU</h2></div></section>
+</main>
+<footer class="border-t line"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex justify-between text-sm text-[#888]"><p>© 2026 Dina Ardila, S.Si.</p><a href="#home">Back to top ↑</a></div></footer>
+
+
+<script>
+const KEY="dinaPortfolio2026";
+const SUPABASE_URL="https://qjzdigmjqctwjmntdtzr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_5jP3crwJrHCQ-iM7J5RGkA_D7tSHaop";
+const SUPABASE_BUCKET="portfolio-images";
+const { createClient } = supabase;
+const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const els=[...document.querySelectorAll(".editable")];
+
+function toggleEdit(){
+  document.body.classList.toggle("edit-mode");
+  const on=document.body.classList.contains("edit-mode");
+  els.forEach(e=>e.contentEditable=on);
+  document.getElementById("edit").classList.toggle("on",on);
+}
+
+async function requireAdmin(fn){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    alert("Silakan login sebagai admin terlebih dahulu.");
+    document.getElementById("adminEmail").focus();
+    return;
+  }
+  return fn();
+}
+
+function collectData(){
+  const d={};
+  els.forEach(e=>d[e.dataset.k]=e.innerHTML);
+  return d;
+}
+
+function save(show=true){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(collectData()));
+    if(show) alert("Perubahan teks tersimpan di browser ini.");
+  }catch(e){
+    alert("Teks tidak dapat disimpan. Silakan coba lagi.");
+  }
+}
+
+async function resetSite(){
+  if(confirm("Reset semua perubahan teks di browser ini?")){
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+}
+
+function editLinks(){
+  const current=JSON.parse(localStorage.getItem(KEY)||"{}");
+  const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardina");
+  if(linkedin===null)return;
+  const instagram=prompt("Masukkan URL Instagram:",current.instagramUrl||"https://www.instagram.com/dn.ardl_");
+  if(instagram===null)return;
+  const wa=prompt("Masukkan link WhatsApp:",current.waUrl||"https://wa.me/6281336223620");
+  if(wa===null)return;
+  const email=prompt("Masukkan alamat email:",current.emailAddress||"dinaardila2004@gmail.com");
+  if(email===null)return;
+  current.linkedinUrl=linkedin; current.instagramUrl=instagram; current.waUrl=wa; current.emailAddress=email;
+  localStorage.setItem(KEY,JSON.stringify(current)); applyLinks(current);
+  alert("Link kontak berhasil diperbarui di browser ini.");
+}
+
+function applyLinks(d){
+  const l=document.getElementById("linkedinLink"), i=document.getElementById("instagramLink"),
+        w=document.getElementById("waLink"), e=document.getElementById("emailLink");
+  if(!l)return;
+  l.href=d.linkedinUrl||"https://www.linkedin.com/in/dinaardina";
+  i.href=d.instagramUrl||"https://www.instagram.com/dn.ardl_";
+  w.href=d.waUrl||"https://wa.me/6281336223620";
+  e.href="mailto:"+(d.emailAddress||"dinaardila2004@gmail.com");
+  document.getElementById("linkedinUrl").textContent=(d.linkedinUrl||"https://www.linkedin.com/in/dinaardina").replace(/^https?:\/\//,'');
+  document.getElementById("instagramUrl").textContent=(d.instagramUrl||"https://www.instagram.com/dn.ardl_").replace(/^https?:\/\//,'');
+  document.getElementById("waUrl").textContent=d.waUrl||"Chat via WhatsApp";
+  document.getElementById("emailUrl").textContent=d.emailAddress||"dinaardila2004@gmail.com";
+}
+
+function safeExt(file){
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+  return ["jpg","jpeg","png","webp","gif","avif"].includes(ext)?ext:"jpg";
+}
+
+async function uploadPhoto(key,file){
+  if(!file)return;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Belum login sebagai admin.");
+
+  const path=`${key}.${safeExt(file)}`;
+  const {error}=await sb.storage.from(SUPABASE_BUCKET).upload(path,file,{
+    upsert:true,
+    cacheControl:"3600",
+    contentType:file.type||"image/jpeg"
+  });
+  if(error) throw error;
+
+  const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
+  if(!data?.publicUrl) throw new Error("URL publik foto tidak tersedia.");
+
+  // Cache-buster so browsers immediately show a replaced image.
+  return data.publicUrl + "?v=" + Date.now();
+}
+
+async function setImageFromUpload(key,file,img,placeholder){
+  try{
+    const url=await uploadPhoto(key,file);
+    img.src=url;
+    img.classList.remove("hidden");
+    if(placeholder)placeholder.classList.add("hidden");
+    return url;
+  }catch(err){
+    console.error("Supabase upload error:",err);
+    alert("Upload gagal.\n\nDetail: "+(err?.message||err));
+    throw err;
+  }
+}
+
+async function changePhoto(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const img=document.getElementById("profile");
+  await setImageFromUpload("profile",f,img,null);
+  e.target.value="";
+}
+
+async function changeActivityPhoto(index,e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const img=document.getElementById("activity"+index);
+  const ph=document.getElementById("activityPlaceholder"+index);
+  await setImageFromUpload("activity"+index,f,img,ph);
+  e.target.value="";
+}
+
+async function changeCertificatePhoto(index,e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const img=document.getElementById("certificate"+index);
+  const ph=document.getElementById("certificatePlaceholder"+index);
+  await setImageFromUpload("certificate"+index,f,img,ph);
+  e.target.value="";
+}
+
+async function publicPhotoUrl(key){
+  // Prefer common extensions; the first URL that returns an image is not
+  // detectable without a request, so we try the conventional .jpg first
+  // and fall back through the browser image loader.
+  const candidates=["jpg","jpeg","png","webp","gif"];
+  for(const ext of candidates){
+    const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(`${key}.${ext}`);
+    const url=data?.publicUrl;
+    if(!url)continue;
+    const ok=await new Promise(resolve=>{
+      const im=new Image();
+      const timer=setTimeout(()=>{im.onload=null;im.onerror=null;resolve(false)},1800);
+      im.onload=()=>{clearTimeout(timer);resolve(true)};
+      im.onerror=()=>{clearTimeout(timer);resolve(false)};
+      im.src=url+"?check="+Date.now();
+    });
+    if(ok)return url+"?v="+Date.now();
+  }
+  return null;
+}
+
+async function loadRemotePhotos(){
+  const mappings=[
+    ["profile","profile",null],
+    ...Array.from({length:2},(_,i)=>[`certificate${i+1}`,`certificate${i+1}`,`certificatePlaceholder${i+1}`]),
+    ...Array.from({length:10},(_,i)=>[`activity${i+1}`,`activity${i+1}`,`activityPlaceholder${i+1}`])
+  ];
+  for(const [key,imgId,phId] of mappings){
+    const img=document.getElementById(imgId);
+    if(!img)continue;
+    const url=await publicPhotoUrl(key);
+    if(url){
+      img.src=url;
+      img.classList.remove("hidden");
+      if(phId)document.getElementById(phId)?.classList.add("hidden");
+    }
+  }
+}
+
+async function adminLogin(){
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  if(!email||!password){
+    alert("Isi email dan password Supabase.");
+    return;
+  }
+  const btn=document.getElementById("loginBtn");
+  btn.disabled=true;
+  try{
+    const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    await updateAdminUI();
+    alert("Login berhasil. Anda dapat upload foto.");
+  }catch(err){
+    console.error(err);
+    alert("Login gagal.\n\nDetail: "+(err?.message||err));
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function adminLogout(){
+  await sb.auth.signOut();
+  document.body.classList.remove("edit-mode");
+  els.forEach(e=>e.contentEditable=false);
+  document.getElementById("edit")?.classList.remove("on");
+  await updateAdminUI();
+}
+
+async function updateAdminUI(){
+  const {data:{session}}=await sb.auth.getSession();
+  const status=document.getElementById("adminStatus");
+  const loginBtn=document.getElementById("loginBtn");
+  const logoutBtn=document.getElementById("logoutBtn");
+  const email=document.getElementById("adminEmail");
+  const password=document.getElementById("adminPassword");
+  if(session){
+    status.textContent="Login berhasil. Admin aktif.";
+    status.style.color="#7ee787";
+    loginBtn.disabled=true;
+    logoutBtn.disabled=false;
+    email.value=session.user.email||"";
+    password.value="";
+  }else{
+    status.textContent="Belum login. Pengunjung umum hanya dapat melihat website.";
+    status.style.color="#888";
+    loginBtn.disabled=false;
+    logoutBtn.disabled=true;
+    els.forEach(e=>e.contentEditable=false);
+    document.body.classList.remove("edit-mode");
+    document.getElementById("edit")?.classList.remove("on");
+  }
+}
+
+sb.auth.onAuthStateChange(()=>updateAdminUI());
+
+(async function load(){
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+    try{
+      const d=JSON.parse(raw);
+      els.forEach(e=>{if(d[e.dataset.k]!==undefined)e.innerHTML=d[e.dataset.k];});
+      applyLinks(d);
+    }catch(e){}
+  }
+  await loadRemotePhotos();
+  await updateAdminUI();
+})();
+
+applyLinks(JSON.parse(localStorage.getItem(KEY)||"{}"));
+</script>
+
+</body></html>
