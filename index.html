@@ -417,7 +417,7 @@ async function resetSite(){
 async function editLinks(){
   let current={};
   try{ current=(await getRemoteContent())||{}; }catch(e){ console.warn(e); }
-  const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardina");
+  const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardila");
   if(linkedin===null)return;
   const instagram=prompt("Masukkan URL Instagram:",current.instagramUrl||"https://www.instagram.com/dn.ardl_");
   if(instagram===null)return;
@@ -451,11 +451,11 @@ function applyLinks(d){
   const l=document.getElementById("linkedinLink"), i=document.getElementById("instagramLink"),
         w=document.getElementById("waLink"), e=document.getElementById("emailLink");
   if(!l)return;
-  l.href=d.linkedinUrl||"https://www.linkedin.com/in/dinaardina";
+  l.href=d.linkedinUrl||"https://www.linkedin.com/in/dinaardila";
   i.href=d.instagramUrl||"https://www.instagram.com/dn.ardl_";
   w.href=d.waUrl||"https://wa.me/6281336223620";
   e.href="mailto:"+(d.emailAddress||"dinaardila2004@gmail.com");
-  document.getElementById("linkedinUrl").textContent=(d.linkedinUrl||"https://www.linkedin.com/in/dinaardina").replace(/^https?:\/\//,'');
+  document.getElementById("linkedinUrl").textContent=(d.linkedinUrl||"https://www.linkedin.com/in/dinaardila").replace(/^https?:\/\//,'');
   document.getElementById("instagramUrl").textContent=(d.instagramUrl||"https://www.instagram.com/dn.ardl_").replace(/^https?:\/\//,'');
   document.getElementById("waUrl").textContent=d.waUrl||"Chat via WhatsApp";
   document.getElementById("emailUrl").textContent=d.emailAddress||"dinaardila2004@gmail.com";
@@ -466,46 +466,54 @@ function safeExt(file){
   return ["jpg","jpeg","png","webp","gif","avif"].includes(ext)?ext:"jpg";
 }
 
-async function saveRemoteState(contentOverride=null, show=false){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session) throw new Error("Belum login sebagai admin.");
-  const content=contentOverride || collectData();
-  const {error}=await sb.from("portfolio_content").upsert({
-    id:CONTENT_ID,
-    content,
-    updated_at:new Date().toISOString(),
-    updated_by:session.user.id
-  },{onConflict:"id"});
-  if(error) throw error;
-  localStorage.setItem(KEY,JSON.stringify(content));
-  if(show) alert("Perubahan berhasil disimpan online.");
-  return content;
-}
-
 async function uploadPhoto(key,file){
-  if(!file) return null;
+  if(!file)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session) throw new Error("Belum login sebagai admin.");
+
+  // Use a unique path for every upload so Activity 1-10 do not collide
+  // with old files and do not depend on a fixed extension.
   const ext=safeExt(file);
-  const path=`${key}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const path=`portfolio/${key}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
   const {error}=await sb.storage.from(SUPABASE_BUCKET).upload(path,file,{
-    upsert:false,cacheControl:"31536000",contentType:file.type||"image/jpeg"
+    upsert:false,
+    cacheControl:"31536000",
+    contentType:file.type||"image/jpeg"
   });
   if(error) throw error;
+
   const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
   if(!data?.publicUrl) throw new Error("URL publik foto tidak tersedia.");
   return data.publicUrl;
 }
 
+async function savePhotoUrl(key,url){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Belum login sebagai admin.");
+
+  let current={};
+  try{ current=(await getRemoteContent())||{}; }catch(e){ console.warn("Tidak dapat membaca content lama:",e); }
+  current.photoUrls=current.photoUrls||{};
+  current.photoUrls[key]=url;
+
+  const {error}=await sb.from("portfolio_content").upsert({
+    id:CONTENT_ID,
+    content:current,
+    updated_at:new Date().toISOString(),
+    updated_by:session.user.id
+  },{onConflict:"id"});
+  if(error) throw error;
+
+  localStorage.setItem(KEY,JSON.stringify(current));
+}
+
 async function setImageFromUpload(key,file,img,placeholder){
   try{
     const url=await uploadPhoto(key,file);
+    await savePhotoUrl(key,url);
     img.src=url+"?v="+Date.now();
     img.classList.remove("hidden");
-    if(placeholder) placeholder.classList.add("hidden");
-    const remote=(await getRemoteContent()) || {};
-    remote["__image_"+key]=url;
-    await saveRemoteState(remote,false);
+    if(placeholder)placeholder.classList.add("hidden");
     alert("Foto berhasil diupload dan disimpan online.");
     return url;
   }catch(err){
@@ -543,28 +551,35 @@ async function publicPhotoUrl(key){
       im.onerror=()=>{clearTimeout(timer);resolve(false)};
       im.src=url+"?check="+Date.now();
     });
-    if(ok)return url;
+    if(ok)return url+"?v="+Date.now();
   }
   return null;
 }
 
 async function loadRemotePhotos(){
-  let content=null;
-  try{ content=await getRemoteContent(); }catch(e){ console.warn("Content load:",e); }
-  content=content||{};
   const mappings=[
     ["profile","profile",null],
     ...Array.from({length:2},(_,i)=>[`certificate${i+1}`,`certificate${i+1}`,`certificatePlaceholder${i+1}`]),
     ...Array.from({length:10},(_,i)=>[`activity${i+1}`,`activity${i+1}`,`activityPlaceholder${i+1}`])
   ];
+
+  let remote=null;
+  try{ remote=await getRemoteContent(); }catch(e){ console.warn("Photo metadata load error:",e); }
+  const saved=remote?.photoUrls||{};
+
   for(const [key,imgId,phId] of mappings){
     const img=document.getElementById(imgId); if(!img)continue;
-    let url=content["__image_"+key] || null;
+
+    // New uploads use the exact public URL stored in Supabase.
+    let url=saved[key]||null;
+
+    // Backward compatibility: also look for the older fixed filenames.
     if(!url) url=await publicPhotoUrl(key);
+
     if(url){
-      img.src=url+"?v="+Date.now();
+      img.src=url+`?v=${Date.now()}`;
       img.classList.remove("hidden");
-      if(phId) document.getElementById(phId)?.classList.add("hidden");
+      if(phId)document.getElementById(phId)?.classList.add("hidden");
     }
   }
 }
