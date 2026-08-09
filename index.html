@@ -17,33 +17,26 @@
 .photo{object-fit:contain;object-position:center bottom;max-height:620px}.photoWrap:before{content:"";position:absolute;inset:6% 5% 0;border:1px solid var(--red);border-radius:50%;opacity:.7}
 @media(max-width:700px){.toolbar{left:10px;right:10px;justify-content:center}.photoWrap{min-height:440px}.photo{max-height:500px}}
 #adminPanel button:disabled{opacity:.45;cursor:not-allowed}
-
-.admin-panel{position:fixed;right:18px;bottom:78px;z-index:90;width:310px;max-width:calc(100vw - 28px);padding:14px;background:rgba(17,17,17,.98);border:1px solid #444;border-radius:12px;box-shadow:0 16px 50px rgba(0,0,0,.55)}
-.admin-panel.hidden,.toolbar.hidden{display:none!important}
-#adminToggle{position:fixed;right:18px;bottom:18px;z-index:91;background:#1c1c1c;color:#eee;border:1px solid #555;border-radius:999px;padding:9px 13px;font-size:12px;cursor:pointer;box-shadow:0 8px 25px rgba(0,0,0,.35)}
-#adminToggle:hover{background:var(--red);border-color:var(--red)}
-.admin-head{display:flex;align-items:center;justify-content:space-between;color:#eee;font-size:13px}
-.admin-close{background:transparent!important;border:0!important;color:#aaa;font-size:20px;cursor:pointer;padding:0 4px!important}
-.admin-help{font-size:11px;color:#999;line-height:1.5;margin:7px 0 10px}
-.admin-panel input{width:100%;box-sizing:border-box;margin-bottom:7px;padding:9px 10px;background:#181818;color:#eee;border:1px solid #444;border-radius:6px}
-.admin-actions{display:flex;gap:7px}
-.admin-actions button{flex:1;background:#1c1c1c;color:#eee;border:1px solid #555;border-radius:6px;padding:9px;cursor:pointer}
-.admin-actions #loginBtn{background:var(--red);border-color:var(--red)}
-.admin-actions button:disabled{opacity:.45;cursor:not-allowed}
-.admin-status{font-size:11px;color:#888;margin-top:8px}
-@media(max-width:700px){.admin-panel{right:10px;bottom:66px;width:290px}.toolbar{left:10px;right:10px;bottom:14px;justify-content:center;flex-wrap:wrap}}
+#adminOpenBtn{position:fixed;right:18px;bottom:18px;z-index:75;background:#1b1b1b;color:#eee;border:1px solid #555;border-radius:8px;padding:9px 13px;font-size:12px;cursor:pointer;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+#adminOpenBtn:hover{background:var(--red);border-color:var(--red)}
+.admin-panel{position:fixed;right:18px;bottom:68px;z-index:75;width:300px;max-width:calc(100vw - 28px);padding:14px;background:#111;border:1px solid #444;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.admin-head{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#eee;margin-bottom:8px}.admin-close{background:transparent!important;border:0!important;color:#aaa!important;font-size:22px!important;line-height:1;padding:0 4px!important;cursor:pointer}.admin-close:hover{color:#fff!important}
+.admin-note{font-size:11px;color:#999;line-height:1.5;margin-bottom:10px}.admin-panel label{display:block;font-size:11px;color:#aaa;margin:8px 0 4px}.admin-panel input{width:100%;box-sizing:border-box;padding:9px;background:#181818;color:#eee;border:1px solid #444;border-radius:6px;outline:none}.admin-panel input:focus{border-color:var(--red)}
+.admin-actions{display:flex;gap:7px;margin-top:10px}.admin-actions button{flex:1;padding:9px;border-radius:6px;cursor:pointer}.admin-actions #loginBtn{background:var(--red);color:#fff;border:1px solid var(--red)}.admin-actions #logoutBtn{background:#181818;color:#eee;border:1px solid #555}.admin-status{font-size:11px;color:#888;margin-top:9px;line-height:1.4}
+@media(max-width:700px){#adminOpenBtn{right:10px;bottom:10px}.admin-panel{right:10px;bottom:58px;width:290px}.toolbar{left:10px;right:10px;justify-content:center;bottom:58px}}
 </style></head><body>
 <div class="grain"></div>
 
-<button id="adminToggle" type="button" onclick="toggleAdminPanel()" aria-label="Open admin login">🔐 Admin</button>
-
-<div id="adminPanel" class="admin-panel hidden">
+<button id="adminOpenBtn" type="button" onclick="toggleAdminPanel(true)" aria-label="Buka login admin">🔐 Admin</button>
+<div id="adminPanel" class="admin-panel" hidden>
   <div class="admin-head">
-    <strong>Admin Portfolio</strong>
-    <button type="button" class="admin-close" onclick="toggleAdminPanel(false)">×</button>
+    <strong>Admin</strong>
+    <button type="button" class="admin-close" onclick="toggleAdminPanel(false)" aria-label="Tutup">×</button>
   </div>
-  <div class="admin-help">Login untuk mengedit teks dan upload foto secara online.</div>
+  <div class="admin-note">Login diperlukan untuk upload foto dan mengedit portfolio.</div>
+  <label for="adminEmail">Email</label>
   <input id="adminEmail" type="email" placeholder="Email Supabase" autocomplete="username">
+  <label for="adminPassword">Password</label>
   <input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password">
   <div class="admin-actions">
     <button type="button" id="loginBtn" onclick="adminLogin()">Login</button>
@@ -51,14 +44,7 @@
   </div>
   <div id="adminStatus" class="admin-status">Belum login.</div>
 </div>
-
-<div class="toolbar hidden">
-<button id="edit" onclick="requireAdmin(toggleEdit)">✎ Edit mode</button>
-<button onclick="requireAdmin(editLinks)">🔗 Edit kontak</button>
-<button onclick="requireAdmin(()=>document.getElementById('pic').click())">↥ Ganti foto</button>
-<button onclick="requireAdmin(save)">✓ Simpan</button>
-<button onclick="requireAdmin(resetSite)">↺ Reset</button>
-<input id="pic" type="file" accept="image/*" hidden onchange="changePhoto(event)"><button id="edit" onclick="requireAdmin(toggleEdit)">✎ Edit mode</button><button onclick="requireAdmin(editLinks)">🔗 Edit kontak</button><button onclick="requireAdmin(()=>document.getElementById('pic').click())">↥ Ganti foto</button><button onclick="requireAdmin(save)">✓ Simpan</button><button onclick="requireAdmin(resetSite)">↺ Reset</button><input id="pic" type="file" accept="image/*" hidden onchange="changePhoto(event)"></div>
+<div class="toolbar" id="adminToolbar" hidden><button id="edit" onclick="requireAdmin(toggleEdit)">✎ Edit mode</button><button onclick="requireAdmin(editLinks)">🔗 Edit kontak</button><button onclick="requireAdmin(()=>document.getElementById('pic').click())">↥ Ganti foto</button><button onclick="requireAdmin(save)">✓ Simpan</button><button onclick="requireAdmin(resetSite)">↺ Reset</button><input id="pic" type="file" accept="image/*" hidden onchange="changePhoto(event)"></div>
 
 <header class="sticky top-0 z-30 border-b line bg-[#090909]/85 backdrop-blur">
 <nav class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex justify-between gap-5 items-center">
@@ -363,6 +349,7 @@ const KEY="dinaPortfolio2026";
 const SUPABASE_URL="https://qjzdigmjqctwjmntdtzr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_5jP3crwJrHCQ-iM7J5RGkA_D7tSHaop";
 const SUPABASE_BUCKET="portfolio-images";
+const CONTENT_ID="main";
 const { createClient } = supabase;
 const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const els=[...document.querySelectorAll(".editable")];
@@ -371,14 +358,24 @@ function toggleEdit(){
   document.body.classList.toggle("edit-mode");
   const on=document.body.classList.contains("edit-mode");
   els.forEach(e=>e.contentEditable=on);
-  document.getElementById("edit").classList.toggle("on",on);
+  document.getElementById("edit")?.classList.toggle("on",on);
+}
+
+function toggleAdminPanel(open=true){
+  const panel=document.getElementById("adminPanel");
+  const button=document.getElementById("adminOpenBtn");
+  if(!panel)return;
+  panel.hidden=!open;
+  if(button)button.hidden=open;
+  if(open) setTimeout(()=>document.getElementById("adminEmail")?.focus(),50);
 }
 
 async function requireAdmin(fn){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){
-    alert("Silakan login sebagai admin terlebih dahulu.");
-    document.getElementById("adminEmail").focus();
+    toggleAdminPanel(true);
+    document.getElementById("adminStatus").textContent="Silakan login sebagai admin terlebih dahulu.";
+    document.getElementById("adminStatus").style.color="#e3a23b";
     return;
   }
   return fn();
@@ -387,52 +384,61 @@ async function requireAdmin(fn){
 function collectData(){
   const d={};
   els.forEach(e=>d[e.dataset.k]=e.innerHTML);
-  const current=JSON.parse(localStorage.getItem(KEY)||"{}");
-  return {...current,...d};
+  return d;
+}
+
+async function getRemoteContent(){
+  const {data,error}=await sb.from("portfolio_content").select("content").eq("id",CONTENT_ID).maybeSingle();
+  if(error) throw error;
+  return data?.content || null;
+}
+
+function applyContent(d){
+  if(!d)return;
+  els.forEach(e=>{
+    if(d[e.dataset.k]!==undefined) e.innerHTML=d[e.dataset.k];
+  });
+  applyLinks(d);
 }
 
 async function save(show=true){
-  const d=collectData();
   try{
-    localStorage.setItem(KEY,JSON.stringify(d));
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session) throw new Error("Belum login sebagai admin.");
+    const content=collectData();
     const {error}=await sb.from("portfolio_content").upsert({
-      id:"main",
-      content:d,
-      updated_at:new Date().toISOString()
-    });
-    if(error)throw error;
-    applyLinks(d);
-    if(show)alert("Perubahan teks berhasil disimpan online ke Supabase.");
+      id:CONTENT_ID,
+      content,
+      updated_at:new Date().toISOString(),
+      updated_by:session.user.id
+    },{onConflict:"id"});
+    if(error) throw error;
+    localStorage.setItem(KEY,JSON.stringify(content));
+    if(show) alert("Perubahan berhasil disimpan online. Semua pengunjung akan melihat perubahan ini.");
   }catch(e){
-    console.error(e);
-    alert("Gagal menyimpan ke Supabase.\n\nDetail: "+(e?.message||e));
-  }
-}
-
-async function loadRemoteContent(){
-  try{
-    const {data,error}=await sb.from("portfolio_content").select("content").eq("id","main").maybeSingle();
-    if(error)throw error;
-    if(data?.content && typeof data.content==="object"){
-      const d=data.content;
-      els.forEach(e=>{if(d[e.dataset.k]!==undefined)e.innerHTML=d[e.dataset.k];});
-      localStorage.setItem(KEY,JSON.stringify({...JSON.parse(localStorage.getItem(KEY)||"{}"),...d}));
-      applyLinks(d);
-    }
-  }catch(e){
-    console.warn("Supabase content load skipped:",e?.message||e);
+    console.error("Supabase content save error:",e);
+    alert("Teks tidak dapat disimpan.\n\nDetail: "+(e?.message||e));
   }
 }
 
 async function resetSite(){
-  if(confirm("Reset tampilan teks ke data online yang tersimpan di Supabase?")){
+  if(!confirm("Hapus semua perubahan teks online dan kembalikan ke teks bawaan HTML?")) return;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session) throw new Error("Belum login sebagai admin.");
+    const {error}=await sb.from("portfolio_content").delete().eq("id",CONTENT_ID);
+    if(error) throw error;
     localStorage.removeItem(KEY);
     location.reload();
+  }catch(e){
+    console.error(e);
+    alert("Reset gagal.\n\nDetail: "+(e?.message||e));
   }
 }
 
-function editLinks(){
-  const current=collectData();
+async function editLinks(){
+  let current={};
+  try{ current=(await getRemoteContent())||{}; }catch(e){ console.warn(e); }
   const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardila");
   if(linkedin===null)return;
   const instagram=prompt("Masukkan URL Instagram:",current.instagramUrl||"https://www.instagram.com/dn.ardl_");
@@ -441,11 +447,26 @@ function editLinks(){
   if(wa===null)return;
   const email=prompt("Masukkan alamat email:",current.emailAddress||"dinaardila2004@gmail.com");
   if(email===null)return;
-  current.linkedinUrl=linkedin; current.instagramUrl=instagram; current.waUrl=wa; current.emailAddress=email;
-  localStorage.setItem(KEY,JSON.stringify(current));
+  current.linkedinUrl=linkedin;
+  current.instagramUrl=instagram;
+  current.waUrl=wa;
+  current.emailAddress=email;
   applyLinks(current);
-  save(false);
-  alert("Link kontak diperbarui dan disimpan online.");
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session) throw new Error("Belum login sebagai admin.");
+    const {error}=await sb.from("portfolio_content").upsert({
+      id:CONTENT_ID,
+      content:current,
+      updated_at:new Date().toISOString(),
+      updated_by:session.user.id
+    },{onConflict:"id"});
+    if(error) throw error;
+    localStorage.setItem(KEY,JSON.stringify(current));
+    alert("Link kontak berhasil diperbarui online.");
+  }catch(e){
+    alert("Link kontak gagal disimpan.\n\nDetail: "+(e?.message||e));
+  }
 }
 
 function applyLinks(d){
@@ -462,12 +483,6 @@ function applyLinks(d){
   document.getElementById("emailUrl").textContent=d.emailAddress||"dinaardila2004@gmail.com";
 }
 
-function toggleAdminPanel(force){
-  const panel=document.getElementById("adminPanel");
-  const shouldOpen=typeof force==="boolean"?force:panel.classList.contains("hidden");
-  panel.classList.toggle("hidden",!shouldOpen);
-}
-
 function safeExt(file){
   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
   return ["jpg","jpeg","png","webp","gif","avif"].includes(ext)?ext:"jpg";
@@ -477,20 +492,14 @@ async function uploadPhoto(key,file){
   if(!file)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session) throw new Error("Belum login sebagai admin.");
-
   const path=`${key}.${safeExt(file)}`;
   const {error}=await sb.storage.from(SUPABASE_BUCKET).upload(path,file,{
-    upsert:true,
-    cacheControl:"3600",
-    contentType:file.type||"image/jpeg"
+    upsert:true,cacheControl:"3600",contentType:file.type||"image/jpeg"
   });
   if(error) throw error;
-
   const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
   if(!data?.publicUrl) throw new Error("URL publik foto tidak tersedia.");
-
-  // Cache-buster so browsers immediately show a replaced image.
-  return data.publicUrl + "?v=" + Date.now();
+  return data.publicUrl+"?v="+Date.now();
 }
 
 async function setImageFromUpload(key,file,img,placeholder){
@@ -508,45 +517,70 @@ async function setImageFromUpload(key,file,img,placeholder){
 }
 
 async function changePhoto(e){
-  const f=e.target.files[0];
-  if(!f)return;
-  const img=document.getElementById("profile");
-  await setImageFromUpload("profile",f,img,null);
+  const f=e.target.files[0]; if(!f)return;
+  await setImageFromUpload("profile",f,document.getElementById("profile"),null);
   e.target.value="";
 }
-
 async function changeActivityPhoto(index,e){
-  const f=e.target.files[0];
-  if(!f)return;
-  const img=document.getElementById("activity"+index);
-  const ph=document.getElementById("activityPlaceholder"+index);
-  await setImageFromUpload("activity"+index,f,img,ph);
+  const f=e.target.files[0]; if(!f)return;
+  await setImageFromUpload("activity"+index,f,document.getElementById("activity"+index),document.getElementById("activityPlaceholder"+index));
   e.target.value="";
 }
-
 async function changeCertificatePhoto(index,e){
-  const f=e.target.files[0];
-  if(!f)return;
-  const img=document.getElementById("certificate"+index);
-  const ph=document.getElementById("certificatePlaceholder"+index);
-  await setImageFromUpload("certificate"+index,f,img,ph);
+  const f=e.target.files[0]; if(!f)return;
+  await setImageFromUpload("certificate"+index,f,document.getElementById("certificate"+index),document.getElementById("certificatePlaceholder"+index));
   e.target.value="";
 }
 
+// Cari foto di Supabase Storage dengan cara yang lebih andal.
+// Activity 5 dan 6 diprioritaskan memakai nama file yang memang ada di bucket.
 async function publicPhotoUrl(key){
-  const candidates=["jpg","jpeg","png","webp","gif","avif"];
-  const attempts=candidates.map(ext=>new Promise(resolve=>{
-    const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(`${key}.${ext}`);
+  const preferred={
+    activity5:["activity5.jpeg"],
+    activity6:["activity6.jpeg"],
+    activity4:["activity4.jpeg"],
+    activity7:["activity7.jpeg"],
+    activity8:["activity8.jpeg"],
+    activity9:["activity9.jpeg"],
+    certificate1:["certificate1.jpg","certificate1.jpeg","certificate1.png"],
+    certificate2:["certificate2.jpg","certificate2.jpeg","certificate2.png"],
+    profile:["profile.png","profile.jpg","profile.jpeg"]
+  };
+  const candidates=preferred[key] || [
+    `${key}.jpg`,`${key}.jpeg`,`${key}.png`,`${key}.webp`,`${key}.gif`,`${key}.avif`,
+    `portfolio/${key}.jpg`,`portfolio/${key}.jpeg`,`portfolio/${key}.png`,`portfolio/${key}.webp`
+  ];
+
+  for(const path of candidates){
+    const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
     const url=data?.publicUrl;
-    if(!url)return resolve(null);
-    const im=new Image();
-    const timer=setTimeout(()=>{im.onload=null;im.onerror=null;resolve(null)},8000);
-    im.onload=()=>{clearTimeout(timer);resolve(url+"?v="+Date.now())};
-    im.onerror=()=>{clearTimeout(timer);resolve(null)};
-    im.src=url+"?check="+Date.now();
-  }));
-  const results=await Promise.all(attempts);
-  return results.find(Boolean)||null;
+    if(!url)continue;
+    const ok=await new Promise(resolve=>{
+      const im=new Image();
+      let done=false;
+      const finish=v=>{if(done)return;done=true;clearTimeout(timer);im.onload=null;im.onerror=null;resolve(v)};
+      const timer=setTimeout(()=>finish(false),10000);
+      im.onload=()=>finish(true);
+      im.onerror=()=>finish(false);
+      im.src=url+"?check="+Date.now();
+    });
+    if(ok)return url+"?v="+Date.now();
+  }
+
+  // Jika file diunggah dengan ekstensi berbeda, coba daftar objek saat tersedia.
+  try{
+    const {data,error}=await sb.storage.from(SUPABASE_BUCKET).list("",{limit:1000,search:key});
+    if(!error && Array.isArray(data)){
+      const match=data.find(x=>x.name && x.name.toLowerCase().startsWith(key.toLowerCase()+"."));
+      if(match){
+        const {data:pub}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(match.name);
+        if(pub?.publicUrl)return pub.publicUrl+"?v="+Date.now();
+      }
+    }
+  }catch(e){
+    console.warn("Storage list unavailable for",key,e);
+  }
+  return null;
 }
 
 async function loadRemotePhotos(){
@@ -555,6 +589,8 @@ async function loadRemotePhotos(){
     ...Array.from({length:2},(_,i)=>[`certificate${i+1}`,`certificate${i+1}`,`certificatePlaceholder${i+1}`]),
     ...Array.from({length:10},(_,i)=>[`activity${i+1}`,`activity${i+1}`,`activityPlaceholder${i+1}`])
   ];
+
+  // Jalankan paralel supaya Activity 5/6 tidak menunggu foto lain.
   await Promise.all(mappings.map(async([key,imgId,phId])=>{
     const img=document.getElementById(imgId);
     if(!img)return;
@@ -570,26 +606,19 @@ async function loadRemotePhotos(){
 async function adminLogin(){
   const email=document.getElementById("adminEmail").value.trim();
   const password=document.getElementById("adminPassword").value;
-  if(!email||!password){
-    alert("Isi email dan password Supabase.");
-    return;
-  }
-  const btn=document.getElementById("loginBtn");
-  btn.disabled=true;
+  if(!email||!password){alert("Isi email dan password Supabase.");return;}
+  const btn=document.getElementById("loginBtn"); btn.disabled=true;
   try{
     const {error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
     await updateAdminUI();
-    toggleAdminPanel(true);
-    alert("Login berhasil. Anda sekarang dapat edit dan upload foto.");
+    await loadRemoteContent();
+    toggleAdminPanel(false);
+    alert("Login berhasil. Anda dapat mengedit teks dan upload foto.");
   }catch(err){
-    console.error(err);
-    alert("Login gagal.\n\nDetail: "+(err?.message||err));
-  }finally{
-    btn.disabled=false;
-  }
+    console.error(err); alert("Login gagal.\n\nDetail: "+(err?.message||err));
+  }finally{btn.disabled=false;}
 }
-
 async function adminLogout(){
   await sb.auth.signOut();
   document.body.classList.remove("edit-mode");
@@ -597,7 +626,6 @@ async function adminLogout(){
   document.getElementById("edit")?.classList.remove("on");
   await updateAdminUI();
 }
-
 async function updateAdminUI(){
   const {data:{session}}=await sb.auth.getSession();
   const status=document.getElementById("adminStatus");
@@ -605,48 +633,50 @@ async function updateAdminUI(){
   const logoutBtn=document.getElementById("logoutBtn");
   const email=document.getElementById("adminEmail");
   const password=document.getElementById("adminPassword");
-  const toolbar=document.querySelector(".toolbar");
-  const adminToggle=document.getElementById("adminToggle");
-
+  const toolbar=document.getElementById("adminToolbar");
+  const openBtn=document.getElementById("adminOpenBtn");
   if(session){
-    status.textContent="✓ Admin aktif: "+(session.user.email||"");
-    status.style.color="#7ee787";
-    loginBtn.disabled=true;
-    logoutBtn.disabled=false;
-    email.value=session.user.email||"";
-    password.value="";
-    toolbar?.classList.remove("hidden");
-    adminToggle.textContent="⚙ Admin aktif";
+    status.textContent="✓ Admin aktif"; status.style.color="#7ee787";
+    loginBtn.disabled=true; logoutBtn.disabled=false;
+    email.value=session.user.email||""; password.value="";
+    toolbar.hidden=false;
+    openBtn.hidden=true;
   }else{
-    status.textContent="Belum login. Pengunjung hanya dapat melihat website.";
-    status.style.color="#888";
-    loginBtn.disabled=false;
-    logoutBtn.disabled=true;
-    toolbar?.classList.add("hidden");
-    adminToggle.textContent="🔐 Admin";
+    status.textContent="Belum login. Pengunjung umum hanya dapat melihat website."; status.style.color="#888";
+    loginBtn.disabled=false; logoutBtn.disabled=true;
+    toolbar.hidden=true;
+    openBtn.hidden=false;
+    document.getElementById("adminPanel").hidden=true;
     els.forEach(e=>e.contentEditable=false);
     document.body.classList.remove("edit-mode");
     document.getElementById("edit")?.classList.remove("on");
   }
 }
 
+async function loadRemoteContent(){
+  try{
+    const remote=await getRemoteContent();
+    if(remote && Object.keys(remote).length){
+      applyContent(remote);
+      localStorage.setItem(KEY,JSON.stringify(remote));
+      return true;
+    }
+  }catch(e){
+    console.error("Supabase content load error:",e);
+  }
+  const raw=localStorage.getItem(KEY);
+  if(raw){try{applyContent(JSON.parse(raw));}catch(e){}}
+  return false;
+}
+
 sb.auth.onAuthStateChange(()=>updateAdminUI());
 
 (async function load(){
-  const raw=localStorage.getItem(KEY);
-  if(raw){
-    try{
-      const d=JSON.parse(raw);
-      els.forEach(e=>{if(d[e.dataset.k]!==undefined)e.innerHTML=d[e.dataset.k];});
-      applyLinks(d);
-    }catch(e){}
-  }
   await loadRemoteContent();
   await loadRemotePhotos();
   await updateAdminUI();
 })();
-
-applyLinks(JSON.parse(localStorage.getItem(KEY)||"{}"));
 </script>
+
 
 </body></html>
