@@ -439,7 +439,7 @@ async function resetSite(){
 async function editLinks(){
   let current={};
   try{ current=(await getRemoteContent())||{}; }catch(e){ console.warn(e); }
-  const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardina");
+  const linkedin=prompt("Masukkan URL LinkedIn:",current.linkedinUrl||"https://www.linkedin.com/in/dinaardila");
   if(linkedin===null)return;
   const instagram=prompt("Masukkan URL Instagram:",current.instagramUrl||"https://www.instagram.com/dn.ardl_");
   if(instagram===null)return;
@@ -473,11 +473,11 @@ function applyLinks(d){
   const l=document.getElementById("linkedinLink"), i=document.getElementById("instagramLink"),
         w=document.getElementById("waLink"), e=document.getElementById("emailLink");
   if(!l)return;
-  l.href=d.linkedinUrl||"https://www.linkedin.com/in/dinaardina";
+  l.href=d.linkedinUrl||"https://www.linkedin.com/in/dinaardila";
   i.href=d.instagramUrl||"https://www.instagram.com/dn.ardl_";
   w.href=d.waUrl||"https://wa.me/6281336223620";
   e.href="mailto:"+(d.emailAddress||"dinaardila2004@gmail.com");
-  document.getElementById("linkedinUrl").textContent=(d.linkedinUrl||"https://www.linkedin.com/in/dinaardina").replace(/^https?:\/\//,'');
+  document.getElementById("linkedinUrl").textContent=(d.linkedinUrl||"https://www.linkedin.com/in/dinaardila").replace(/^https?:\/\//,'');
   document.getElementById("instagramUrl").textContent=(d.instagramUrl||"https://www.instagram.com/dn.ardl_").replace(/^https?:\/\//,'');
   document.getElementById("waUrl").textContent=d.waUrl||"Chat via WhatsApp";
   document.getElementById("emailUrl").textContent=d.emailAddress||"dinaardila2004@gmail.com";
