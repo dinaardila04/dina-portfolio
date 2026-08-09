@@ -466,26 +466,47 @@ function safeExt(file){
   return ["jpg","jpeg","png","webp","gif","avif"].includes(ext)?ext:"jpg";
 }
 
-async function uploadPhoto(key,file){
-  if(!file)return;
+async function saveRemoteState(contentOverride=null, show=false){
   const {data:{session}}=await sb.auth.getSession();
   if(!session) throw new Error("Belum login sebagai admin.");
-  const path=`${key}.${safeExt(file)}`;
+  const content=contentOverride || collectData();
+  const {error}=await sb.from("portfolio_content").upsert({
+    id:CONTENT_ID,
+    content,
+    updated_at:new Date().toISOString(),
+    updated_by:session.user.id
+  },{onConflict:"id"});
+  if(error) throw error;
+  localStorage.setItem(KEY,JSON.stringify(content));
+  if(show) alert("Perubahan berhasil disimpan online.");
+  return content;
+}
+
+async function uploadPhoto(key,file){
+  if(!file) return null;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Belum login sebagai admin.");
+  const ext=safeExt(file);
+  const path=`${key}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
   const {error}=await sb.storage.from(SUPABASE_BUCKET).upload(path,file,{
-    upsert:true,cacheControl:"3600",contentType:file.type||"image/jpeg"
+    upsert:false,cacheControl:"31536000",contentType:file.type||"image/jpeg"
   });
   if(error) throw error;
   const {data}=sb.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
   if(!data?.publicUrl) throw new Error("URL publik foto tidak tersedia.");
-  return data.publicUrl+"?v="+Date.now();
+  return data.publicUrl;
 }
 
 async function setImageFromUpload(key,file,img,placeholder){
   try{
     const url=await uploadPhoto(key,file);
-    img.src=url;
+    img.src=url+"?v="+Date.now();
     img.classList.remove("hidden");
-    if(placeholder)placeholder.classList.add("hidden");
+    if(placeholder) placeholder.classList.add("hidden");
+    const remote=(await getRemoteContent()) || {};
+    remote["__image_"+key]=url;
+    await saveRemoteState(remote,false);
+    alert("Foto berhasil diupload dan disimpan online.");
     return url;
   }catch(err){
     console.error("Supabase upload error:",err);
@@ -522,12 +543,15 @@ async function publicPhotoUrl(key){
       im.onerror=()=>{clearTimeout(timer);resolve(false)};
       im.src=url+"?check="+Date.now();
     });
-    if(ok)return url+"?v="+Date.now();
+    if(ok)return url;
   }
   return null;
 }
 
 async function loadRemotePhotos(){
+  let content=null;
+  try{ content=await getRemoteContent(); }catch(e){ console.warn("Content load:",e); }
+  content=content||{};
   const mappings=[
     ["profile","profile",null],
     ...Array.from({length:2},(_,i)=>[`certificate${i+1}`,`certificate${i+1}`,`certificatePlaceholder${i+1}`]),
@@ -535,10 +559,12 @@ async function loadRemotePhotos(){
   ];
   for(const [key,imgId,phId] of mappings){
     const img=document.getElementById(imgId); if(!img)continue;
-    const url=await publicPhotoUrl(key);
+    let url=content["__image_"+key] || null;
+    if(!url) url=await publicPhotoUrl(key);
     if(url){
-      img.src=url; img.classList.remove("hidden");
-      if(phId)document.getElementById(phId)?.classList.add("hidden");
+      img.src=url+"?v="+Date.now();
+      img.classList.remove("hidden");
+      if(phId) document.getElementById(phId)?.classList.add("hidden");
     }
   }
 }
