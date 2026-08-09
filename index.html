@@ -535,20 +535,14 @@ async function changeCertificatePhoto(index,e){
 // Cari foto di Supabase Storage dengan cara yang lebih andal.
 // Activity 5 dan 6 diprioritaskan memakai nama file yang memang ada di bucket.
 async function publicPhotoUrl(key){
-  // File Activity 5 dan 6 sudah ada di bucket PUBLIC Supabase.
-  // Gunakan URL publik langsung terlebih dahulu agar tidak bergantung pada list/RLS.
-  const preferred={
-    activity5:["activity5.jpeg","activity5.jpg","activity5.png","activity5.webp"],
-    activity6:["activity6.jpeg","activity6.jpg","activity6.png","activity6.webp"],
-    activity4:["activity4.jpeg","activity4.jpg","activity4.png","activity4.webp"],
-    activity7:["activity7.jpeg","activity7.jpg","activity7.png","activity7.webp"],
-    activity8:["activity8.jpeg","activity8.jpg","activity8.png","activity8.webp"],
-    activity9:["activity9.jpeg","activity9.jpg","activity9.png","activity9.webp"],
-    certificate1:["certificate1.jpg","certificate1.jpeg","certificate1.png"],
-    certificate2:["certificate2.jpg","certificate2.jpeg","certificate2.png"],
-    profile:["profile.png","profile.jpg","profile.jpeg"]
+  // Foto Activity 5 dan 6 menggunakan URL publik yang sudah diberikan.
+  const fixedUrls={
+    activity5:"https://qjzdigmjqctwjmntdtzr.supabase.co/storage/v1/object/public/portfolio-images/activity5.jpeg",
+    activity6:"https://qjzdigmjqctwjmntdtzr.supabase.co/storage/v1/object/public/portfolio-images/activity6.jpeg"
   };
-  const candidates=preferred[key] || [
+  if(fixedUrls[key]) return fixedUrls[key]+"?v="+Date.now();
+
+  const candidates=[
     `${key}.jpg`,`${key}.jpeg`,`${key}.png`,`${key}.webp`,`${key}.gif`,`${key}.avif`,
     `portfolio/${key}.jpg`,`portfolio/${key}.jpeg`,`portfolio/${key}.png`,`portfolio/${key}.webp`
   ];
@@ -567,24 +561,6 @@ async function publicPhotoUrl(key){
     if(ok)return url+"?v="+Date.now();
   }
 
-  // Fallback: Supabase API list, seandainya nama/ekstensi file berbeda.
-  try{
-    const {data,error}=await sb.storage.from(SUPABASE_BUCKET).list("",{limit:1000,search:key});
-    if(!error && Array.isArray(data)){
-      const match=data.find(x=>x.name && x.name.toLowerCase().startsWith(key.toLowerCase()+"."));
-      if(match){
-        const url=`${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${encodeURIComponent(match.name)}`;
-        const ok=await new Promise(resolve=>{
-          const im=new Image();
-          const timer=setTimeout(()=>{im.onload=null;im.onerror=null;resolve(false)},10000);
-          im.onload=()=>{clearTimeout(timer);resolve(true)};
-          im.onerror=()=>{clearTimeout(timer);resolve(false)};
-          im.src=url+"?check="+Date.now();
-        });
-        if(ok)return url+"?v="+Date.now();
-      }
-    }
-  }catch(e){ console.warn("Gagal mencari foto "+key,e); }
   return null;
 }
 
